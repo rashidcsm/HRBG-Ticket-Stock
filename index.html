@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>হারবাং টিকেট স্টক</title>
+<title>ট্রেন টিকেট সিস্টেম</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -84,11 +84,14 @@
   .dp-nav .ttl { font-weight:700; color:#1e293b; }
   .dp-nav button { border:0; background:#f1f5f9; color:#475569; width:32px; height:32px; border-radius:50%; font-weight:700; }
   .dp-nav button:hover { background:#e0e7ff; color:#4338ca; }
-  .dp-nav .grp { display:flex; gap:4px; }
+  .dp-sels { display:flex; gap:6px; flex:1; justify-content:center; }
+  .dp-sel { border:1px solid #c7d2fe; background:#eef2ff; color:#3730a3; font-weight:600; border-radius:10px; padding:5px 8px; font-size:.9rem; outline:0; cursor:pointer; max-width:50%; }
+  .dp-sel:focus { border-color:#6366f1; box-shadow:0 0 0 3px rgba(99,102,241,.2); }
   .dp-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; padding:4px 12px 10px; text-align:center; }
   .dp-wd { font-size:.72rem; font-weight:600; color:#94a3b8; padding:4px 0; }
   .dp-wd.fri { color:#ef4444; }
-  .dp-day { border:0; background:transparent; height:38px; border-radius:50%; font-weight:500; color:#1e293b; transition:.12s; }
+  .dp-day { border:0; background:transparent; height:40px; border-radius:50%; font-weight:600; font-size:1.05rem; color:#1e293b; transition:.12s; font-family:'Segoe UI',Roboto,Arial,sans-serif; }
+  .dp-sel { font-family:'Segoe UI',Roboto,'Hind Siliguri',sans-serif; }
   .dp-day:hover { background:#e0e7ff; }
   .dp-day.fri { color:#ef4444; }
   .dp-day.today { box-shadow:inset 0 0 0 2px #6366f1; }
@@ -104,7 +107,7 @@
 <div id="toastBox" class="position-fixed top-0 end-0 p-3" style="z-index:9999"></div>
 
 <div class="header-section">
-  <h3>🚆হারবাং টিকেট স্টক</h3>
+  <h3>🚆 ট্রেন টিকেট সিস্টেম</h3>
 </div>
 
 <div class="control-bar">
@@ -171,11 +174,10 @@
   <div id="view-admin-gate" class="hidden">
     <div class="admin-lock">
       <h4>⚙️ অ্যাডমিন প্যানেল</h4>
-      <p>প্রবেশ করতে অ্যাডমিন নাম ও পাসওয়ার্ড দিন</p>
-      <input type="text" id="adminUser" class="form-control mb-2" placeholder="অ্যাডমিন নাম" autocomplete="off">
+      <p>প্রবেশ করতে পাসওয়ার্ড দিন</p>
       <input type="password" id="adminPass" class="form-control mb-3" placeholder="পাসওয়ার্ড" autocomplete="off">
       <button class="btn btn-primary w-100" onclick="tryAdminLogin()">🔓 প্রবেশ করুন</button>
-      <div id="adminError" class="text-danger small mt-2 hidden text-center">❌ ভুল নাম বা পাসওয়ার্ড</div>
+      <div id="adminError" class="text-danger small mt-2 hidden text-center">❌ ভুল পাসওয়ার্ড</div>
     </div>
   </div>
 
@@ -327,8 +329,8 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbziGYHRJWfZ29VCdl-8ukIKXmSoM31RseF3Y0AKyEZcrHfO_Ir_t2lAfdvM0yNjOFnl/exec';
 const API_KEY = 'wasi';
 
-const ADMIN_NAME = 'wasi';
-const ADMIN_PASSWORD = 'wasi';
+/* অ্যাডমিন পাসওয়ার্ড এখন এখানে নেই — Google Script যাচাই করে টোকেন দেয় */
+let ADMIN_TOKEN = '';
 /* ============================================================ */
 
 let TRAINS=[], ASSISTANTS=[], STOCK=[], ISSUE=[], SALES=[];
@@ -360,7 +362,8 @@ function parseYMD(s){
    🎨 কাস্টম তারিখ নির্বাচক
    ============================================================ */
 const BN_DIG='০১২৩৪৫৬৭৮৯';
-const bn = n => String(n).replace(/\d/g, d=>BN_DIG[d]);
+const USE_BN_DIGITS = false; // true করলে বাংলা সংখ্যা ফিরে আসবে
+const bn = n => USE_BN_DIGITS ? String(n).replace(/\d/g, d=>BN_DIG[d]) : String(n);
 const BN_MON=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
 const BN_WD=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
 const BN_WD_S=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'];
@@ -418,15 +421,22 @@ function renderDP(){
     cells+=`<button type="button" class="dp-day ${cls}" data-d="${ymd}">${bn(d)}</button>`;
   }
 
+  const curY=new Date().getFullYear();
+  let yFrom=Math.min(curY-10,dpY), yTo=Math.max(curY+5,dpY), yearOpts='';
+  for(let y=yFrom;y<=yTo;y++) yearOpts+=`<option value="${y}" ${y===dpY?'selected':''}>${bn(y)}</option>`;
+
   const topSmall = sel ? bn(shown.getFullYear()) : 'তারিখ বাছাই করুন';
   const topBig = sel ? `${BN_WD[shown.getDay()]}, ${bn(shown.getDate())} ${BN_MON[shown.getMonth()]}` : 'কোনো তারিখ নেই';
 
   document.getElementById('dpCard').innerHTML=`
     <div class="dp-top"><small>${topSmall}</small><div class="big">${topBig}</div></div>
     <div class="dp-nav">
-      <div class="grp"><button type="button" data-nav="-12">«</button><button type="button" data-nav="-1">‹</button></div>
-      <div class="ttl">${BN_MON[dpM]} ${bn(dpY)}</div>
-      <div class="grp"><button type="button" data-nav="1">›</button><button type="button" data-nav="12">»</button></div>
+      <button type="button" data-nav="-1">‹</button>
+      <div class="dp-sels">
+        <select class="dp-sel" id="dpMonthSel">${BN_MON.map((m,i)=>`<option value="${i}" ${i===dpM?'selected':''}>${m}</option>`).join('')}</select>
+        <select class="dp-sel" id="dpYearSel">${yearOpts}</select>
+      </div>
+      <button type="button" data-nav="1">›</button>
     </div>
     <div class="dp-grid">${cells}</div>
     <div class="dp-foot">
@@ -436,6 +446,10 @@ function renderDP(){
       <button type="button" class="cls" data-close="1">বন্ধ</button>
     </div>`;
 }
+document.getElementById('dpCard').addEventListener('change', e=>{
+  if(e.target.id==='dpMonthSel'){ dpM=parseInt(e.target.value,10); renderDP(); }
+  else if(e.target.id==='dpYearSel'){ dpY=parseInt(e.target.value,10); renderDP(); }
+});
 document.getElementById('dpCard').addEventListener('click', e=>{
   const nav=e.target.closest('[data-nav]');
   if(nav){
@@ -513,11 +527,22 @@ function showConfirm(opts) {
 async function apiCall(params) {
   const url = new URL(API_URL);
   url.searchParams.set('key', API_KEY);
+  if (ADMIN_TOKEN) url.searchParams.set('token', ADMIN_TOKEN);
   Object.entries(params).forEach(([k,v]) => url.searchParams.set(k, v));
   const res = await fetch(url.toString(), { method:'GET', redirect:'follow' });
   const json = await res.json();
-  if (!json.success) throw new Error(json.error || 'API error');
+  if (!json.success) {
+    if (json.code === 'AUTH') forceLogout();
+    throw new Error(json.error || 'API error');
+  }
   return json;
+}
+function forceLogout(){
+  ADMIN_TOKEN = '';
+  adminLoggedIn = false;
+  Object.keys(ENTRY_RESET).forEach(id=>{ if(document.getElementById(id).classList.contains('open')) hideModal(id); });
+  document.getElementById('logoutBtn').classList.add('hidden');
+  showAdminGate();
 }
 
 /* ---------- VIEWS ---------- */
@@ -535,20 +560,25 @@ function showAdminGate(){
   document.getElementById('view-admin-gate').classList.remove('hidden');
   document.getElementById('adminError').classList.add('hidden');
   document.getElementById('adminPass').value = '';
-  setTimeout(()=>document.getElementById('adminUser').focus(), 100);
+  setTimeout(()=>document.getElementById('adminPass').focus(), 100);
 }
-function tryAdminLogin(){
-  const name = document.getElementById('adminUser').value.trim();
+async function tryAdminLogin(){
+  if(busy) return;
   const pass = document.getElementById('adminPass').value;
-  if(name === ADMIN_NAME && pass === ADMIN_PASSWORD){
+  const err = document.getElementById('adminError');
+  if(!pass){ err.textContent='❌ পাসওয়ার্ড দিন'; err.classList.remove('hidden'); return; }
+  busy = true;
+  err.classList.add('hidden');
+  try {
+    const res = await apiCall({ action:'login', password:pass });
+    ADMIN_TOKEN = res.token;
     adminLoggedIn = true;
-    document.getElementById('adminError').classList.add('hidden');
-    document.getElementById('adminUser').value = '';
     document.getElementById('adminPass').value = '';
     showAdmin();
-  } else {
-    document.getElementById('adminError').classList.remove('hidden');
-  }
+  } catch(e) {
+    err.textContent = '❌ ' + e.message;
+    err.classList.remove('hidden');
+  } finally { busy = false; }
 }
 function showAdmin(){
   hideAllViews();
@@ -559,9 +589,10 @@ function showAdmin(){
 async function adminLogout(){
   const ok = await showConfirm({ title:'লগআউট করবেন?', message:'আপনি কি অ্যাডমিন প্যানেল থেকে লগআউট করতে চান?', okText:'হ্যাঁ, লগআউট', danger:false });
   if(!ok) return;
+  try { await apiCall({ action:'logout' }); } catch(e) {}
+  ADMIN_TOKEN = '';
   adminLoggedIn = false;
   document.getElementById('logoutBtn').classList.add('hidden');
-  document.getElementById('adminUser').value = '';
   document.getElementById('adminPass').value = '';
   showDashboard();
   toast('লগআউট হয়েছে ✅', 'success');
@@ -967,7 +998,6 @@ async function delSale(id){
 }
 
 /* ---------- LOGIN ENTER KEY ---------- */
-document.getElementById('adminUser').addEventListener('keypress', e=>{ if(e.key==='Enter') document.getElementById('adminPass').focus(); });
 document.getElementById('adminPass').addEventListener('keypress', e=>{ if(e.key==='Enter') tryAdminLogin(); });
 
 /* ---------- START ---------- */
