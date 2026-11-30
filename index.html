@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ট্রেন টিকেট সিস্টেম</title>
+<title>হারবাং টিকেট স্টক</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -11,35 +11,22 @@
 <style>
   * { font-family: 'Hind Siliguri', sans-serif; }
   body { background: #f4f6fb; }
+  body.cm-lock { overflow: hidden; }
 
-  .header-section {
-    background: linear-gradient(90deg,#1e3a8a,#1e40af);
-    color: #fff;
-    padding: 18px 24px;
-    box-shadow: 0 2px 10px rgba(0,0,0,.15);
-  }
-  .header-section h3 { margin: 0; font-weight: 700; font-size: 1.5rem; }
+  .header-section { background: linear-gradient(90deg,#1e3a8a,#1e40af); color:#fff; padding:18px 24px; box-shadow:0 2px 10px rgba(0,0,0,.15); }
+  .header-section h3 { margin:0; font-weight:700; font-size:1.5rem; }
 
-  .control-bar {
-    background: #fff;
-    padding: 10px 16px;
-    border-bottom: 1px solid #e2e8f0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    box-shadow: 0 1px 4px rgba(0,0,0,.04);
-  }
+  .control-bar { background:#fff; padding:10px 16px; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; gap:10px; flex-wrap:wrap; box-shadow:0 1px 4px rgba(0,0,0,.04); }
 
   .stat-card { border:none; border-radius:14px; color:#fff; }
   .stat-card h3 { font-weight:700; margin:0; font-size:1.6rem; }
   .stat-card small { opacity:.9; font-size:.8rem; }
-  .bg-1 { background: linear-gradient(135deg,#3b82f6,#1d4ed8); }
-  .bg-2 { background: linear-gradient(135deg,#8b5cf6,#6d28d9); }
-  .bg-3 { background: linear-gradient(135deg,#10b981,#059669); }
-  .bg-4 { background: linear-gradient(135deg,#f59e0b,#d97706); }
-  .bg-5 { background: linear-gradient(135deg,#ef4444,#dc2626); }
-  .bg-6 { background: linear-gradient(135deg,#0f766e,#115e59); }
+  .bg-1 { background:linear-gradient(135deg,#3b82f6,#1d4ed8); }
+  .bg-2 { background:linear-gradient(135deg,#8b5cf6,#6d28d9); }
+  .bg-3 { background:linear-gradient(135deg,#10b981,#059669); }
+  .bg-4 { background:linear-gradient(135deg,#f59e0b,#d97706); }
+  .bg-5 { background:linear-gradient(135deg,#ef4444,#dc2626); }
+  .bg-6 { background:linear-gradient(135deg,#0f766e,#115e59); }
   .card-box { background:#fff; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,.05); }
   .table thead th { background:#f1f5f9; font-size:.82rem; text-transform:uppercase; color:#475569; }
   .badge-ok { background:#dcfce7; color:#166534; }
@@ -48,45 +35,68 @@
   .editing-mode { background:#fff7ed !important; }
   .hidden { display:none !important; }
 
-  .admin-lock {
-    max-width: 400px; margin: 60px auto; background:#fff;
-    border-radius:16px; padding:32px; box-shadow:0 8px 24px rgba(0,0,0,.08);
-  }
+  .admin-lock { max-width:400px; margin:60px auto; background:#fff; border-radius:16px; padding:32px; box-shadow:0 8px 24px rgba(0,0,0,.08); }
   .admin-lock h4 { font-weight:700; text-align:center; margin-bottom:8px; }
   .admin-lock p { text-align:center; color:#64748b; font-size:.9rem; }
 
-  .modal-icon {
-    width: 64px; height: 64px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.8rem; margin: 0 auto 16px;
-  }
+  .modal-icon { width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.8rem; margin:0 auto 16px; }
   .modal-icon.warn { background:#fef3c7; color:#92400e; }
   .modal-icon.danger { background:#fee2e2; color:#991b1b; }
 
-  /* ---- কলাপ্স হেডার ---- */
-  .collapse-head {
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 16px;
-    user-select: none;
-  }
-  .collapse-head h6 { margin: 0; }
-  .collapse-head .arrow { transition: transform .25s; color:#64748b; }
-  .collapse-head[aria-expanded="true"] .arrow { transform: rotate(180deg); }
-  .collapse-body { padding: 0 16px 16px; }
-  .count-pill {
-    background:#e0e7ff; color:#3730a3; font-size:.75rem; font-weight:600;
-    border-radius:20px; padding:2px 10px; margin-left:8px;
-  }
+  /* ---- কলাপ্স ---- */
+  .collapse-head { cursor:pointer; display:flex; align-items:center; justify-content:space-between; padding:14px 16px; user-select:none; }
+  .collapse-head h6 { margin:0; }
+  .collapse-head .arrow { transition:transform .25s; color:#64748b; }
+  .collapse-head[aria-expanded="true"] .arrow { transform:rotate(180deg); }
+  .collapse-body { padding:0 16px 16px; }
+  .count-pill { background:#e0e7ff; color:#3730a3; font-size:.75rem; font-weight:600; border-radius:20px; padding:2px 10px; margin-left:8px; }
 
-  /* ---- অ্যাডমিন অ্যাকশন বাটন ---- */
   .admin-actions { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
   .admin-actions .btn { flex:1 1 0; min-width:110px; font-weight:600; padding:10px 8px; }
 
-  .entry-modal .modal-content { border:0; border-radius:16px; }
-  .entry-modal .modal-header { border-bottom:1px solid #e2e8f0; }
+  /* ============ নিজস্ব এন্ট্রি পপ-আপ (Bootstrap মডাল নয়) ============ */
+  .cm-overlay { position:fixed; inset:0; background:rgba(15,23,42,.55); display:none; align-items:center; justify-content:center; z-index:2000; padding:12px; backdrop-filter:blur(2px); }
+  .cm-overlay.open { display:flex; }
+  .cm-card { background:#fff; border-radius:20px; width:100%; max-width:480px; max-height:92vh; overflow:auto; box-shadow:0 20px 50px rgba(0,0,0,.3); animation:cmPop .22s ease; }
+  @keyframes cmPop { from{transform:translateY(16px) scale(.97);opacity:0} to{transform:none;opacity:1} }
+  .cm-head { padding:16px 20px; color:#fff; display:flex; align-items:center; justify-content:space-between; border-radius:20px 20px 0 0; }
+  .cm-head h5 { margin:0; font-weight:700; font-size:1.1rem; }
+  .cm-head.h-stock { background:linear-gradient(135deg,#3b82f6,#1d4ed8); }
+  .cm-head.h-issue { background:linear-gradient(135deg,#10b981,#059669); }
+  .cm-head.h-sale  { background:linear-gradient(135deg,#f59e0b,#d97706); }
+  .cm-x { background:rgba(255,255,255,.2); border:0; color:#fff; width:32px; height:32px; border-radius:50%; font-size:1rem; line-height:1; }
+  .cm-body { padding:18px 20px 6px; }
+  .cm-foot { padding:12px 20px 18px; display:flex; gap:10px; justify-content:flex-end; }
+
+  /* ============ আকর্ষণীয় তারিখ নির্বাচক ============ */
+  .dp { display:flex; align-items:center; gap:8px; border:1px solid #cbd5e1; background:#fff; border-radius:10px; padding:7px 12px; cursor:pointer; min-height:38px; transition:.15s; }
+  .dp:hover, .dp:focus { border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.15); outline:0; }
+  .dp-txt { flex:1; font-weight:500; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dp-txt.ph { color:#94a3b8; font-weight:400; }
+  .dp-arr { color:#94a3b8; font-size:.7rem; }
+
+  #dpOverlay { z-index:3000; }
+  .dp-card { background:#fff; border-radius:22px; width:100%; max-width:340px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.35); animation:cmPop .2s ease; }
+  .dp-top { background:linear-gradient(135deg,#4f46e5,#7c3aed 60%,#db2777); color:#fff; padding:16px 20px 14px; }
+  .dp-top small { opacity:.85; font-size:.8rem; letter-spacing:.5px; }
+  .dp-top .big { font-size:1.7rem; font-weight:700; line-height:1.2; }
+  .dp-nav { display:flex; align-items:center; justify-content:space-between; padding:10px 10px 4px; }
+  .dp-nav .ttl { font-weight:700; color:#1e293b; }
+  .dp-nav button { border:0; background:#f1f5f9; color:#475569; width:32px; height:32px; border-radius:50%; font-weight:700; }
+  .dp-nav button:hover { background:#e0e7ff; color:#4338ca; }
+  .dp-nav .grp { display:flex; gap:4px; }
+  .dp-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; padding:4px 12px 10px; text-align:center; }
+  .dp-wd { font-size:.72rem; font-weight:600; color:#94a3b8; padding:4px 0; }
+  .dp-wd.fri { color:#ef4444; }
+  .dp-day { border:0; background:transparent; height:38px; border-radius:50%; font-weight:500; color:#1e293b; transition:.12s; }
+  .dp-day:hover { background:#e0e7ff; }
+  .dp-day.fri { color:#ef4444; }
+  .dp-day.today { box-shadow:inset 0 0 0 2px #6366f1; }
+  .dp-day.sel { background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#fff; font-weight:700; box-shadow:0 4px 10px rgba(79,70,229,.4); }
+  .dp-foot { display:flex; gap:8px; padding:4px 14px 14px; flex-wrap:wrap; }
+  .dp-foot button { flex:1; border:0; border-radius:10px; padding:8px 6px; font-weight:600; font-size:.85rem; background:#eef2ff; color:#4338ca; }
+  .dp-foot button.clr { background:#fee2e2; color:#b91c1c; }
+  .dp-foot button.cls { background:#f1f5f9; color:#475569; }
 </style>
 </head>
 <body>
@@ -94,7 +104,7 @@
 <div id="toastBox" class="position-fixed top-0 end-0 p-3" style="z-index:9999"></div>
 
 <div class="header-section">
-  <h3>🚆 ট্রেন টিকেট সিস্টেম</h3>
+  <h3>🚆হারবাং টিকেট স্টক</h3>
 </div>
 
 <div class="control-bar">
@@ -106,7 +116,7 @@
 
 <div class="container-fluid p-3">
 
-  <!-- ================= DASHBOARD VIEW ================= -->
+  <!-- ================= DASHBOARD ================= -->
   <div id="view-dashboard">
 
     <div class="row g-3 mb-3">
@@ -118,7 +128,6 @@
       <div class="col-6 col-md-4 col-lg-2"><div class="stat-card bg-6 p-3"><small>বিক্রয় (৳)</small><h3 id="totalAmount">0</h3></div></div>
     </div>
 
-    <!-- ✅ সহকারী ব্যালেন্স — ড্যাশবোর্ডের ঠিক নিচে -->
     <div class="card-box p-3 mb-3">
       <h6 class="fw-bold mb-2">👤 সহকারী ব্যালেন্স</h6>
       <div class="table-responsive"><table class="table table-hover align-middle mb-0">
@@ -131,8 +140,8 @@
       <div class="row g-2 align-items-end">
         <div class="col-md-3"><label class="form-label small fw-semibold">ট্রেন</label><select id="filterTrain" class="form-select"><option value="">সব ট্রেন</option></select></div>
         <div class="col-md-3"><label class="form-label small fw-semibold">স্টেশন</label><select id="filterStation" class="form-select"><option value="">সব স্টেশন</option></select></div>
-        <div class="col-md-2"><label class="form-label small fw-semibold">শুরু</label><input type="date" id="filterFrom" class="form-control"></div>
-        <div class="col-md-2"><label class="form-label small fw-semibold">শেষ</label><input type="date" id="filterTo" class="form-control"></div>
+        <div class="col-6 col-md-2"><label class="form-label small fw-semibold">শুরু</label><div id="filterFrom" data-clear="1" data-ph="শুরুর তারিখ"></div></div>
+        <div class="col-6 col-md-2"><label class="form-label small fw-semibold">শেষ</label><div id="filterTo" data-clear="1" data-ph="শেষের তারিখ"></div></div>
         <div class="col-md-2"><button class="btn btn-success w-100" onclick="renderDashboard()">🔍 ফিল্টার</button></div>
       </div>
     </div>
@@ -142,7 +151,6 @@
       <div class="col-lg-4"><div class="card-box p-3"><h6 class="fw-bold mb-2">🥧 স্টক অবস্থা</h6><canvas id="pieChart" height="180"></canvas></div></div>
     </div>
 
-    <!-- ✅ ট্রেন ও স্টেশন ভিত্তিক স্টক — কলাপ্স -->
     <div class="card-box mb-3">
       <div class="collapse-head" data-bs-toggle="collapse" data-bs-target="#stationStockCollapse" aria-expanded="false" aria-controls="stationStockCollapse">
         <h6 class="fw-bold">📋 ট্রেন ও স্টেশন ভিত্তিক স্টক <span class="count-pill" id="stationCount">0</span></h6>
@@ -174,14 +182,12 @@
   <!-- ================= ADMIN VIEW ================= -->
   <div id="view-admin" class="hidden">
 
-    <!-- ✅ উপরে বাটন: ক্লিক করলে পপ-আপ এন্ট্রি -->
     <div class="admin-actions">
       <button class="btn btn-primary" onclick="openStockModal()">📥 স্টক</button>
       <button class="btn btn-success" onclick="openIssueModal()">👤 ইস্যু</button>
       <button class="btn btn-warning" onclick="openSaleModal()">💰 বিক্রয়</button>
     </div>
 
-    <!-- ✅ স্টক তালিকা — কলাপ্স -->
     <div class="card-box mb-3">
       <div class="collapse-head" data-bs-toggle="collapse" data-bs-target="#stockListCollapse" aria-expanded="false" aria-controls="stockListCollapse">
         <h6 class="fw-bold">📋 স্টক তালিকা <span class="count-pill" id="stockCount">0</span></h6>
@@ -197,7 +203,6 @@
       </div>
     </div>
 
-    <!-- ✅ ইস্যু তালিকা — কলাপ্স -->
     <div class="card-box mb-3">
       <div class="collapse-head" data-bs-toggle="collapse" data-bs-target="#issueListCollapse" aria-expanded="false" aria-controls="issueListCollapse">
         <h6 class="fw-bold">📋 ইস্যু তালিকা <span class="count-pill" id="issueCount">0</span></h6>
@@ -213,7 +218,6 @@
       </div>
     </div>
 
-    <!-- ✅ বিক্রয় তালিকা — কলাপ্স -->
     <div class="card-box mb-3">
       <div class="collapse-head" data-bs-toggle="collapse" data-bs-target="#salesListCollapse" aria-expanded="false" aria-controls="salesListCollapse">
         <h6 class="fw-bold">📋 বিক্রয় তালিকা <span class="count-pill" id="salesCount">0</span></h6>
@@ -232,84 +236,74 @@
   </div>
 </div>
 
-<!-- ============= STOCK ENTRY MODAL ============= -->
-<div class="modal fade entry-modal" id="stockModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content shadow-lg">
-      <div class="modal-header">
-        <h5 class="modal-title fw-bold" id="stockFormTitle">➕ নতুন স্টক এন্ট্রি</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<!-- ============= STOCK ENTRY ============= -->
+<div class="cm-overlay" id="stockModal">
+  <div class="cm-card">
+    <div class="cm-head h-stock"><h5 id="stockFormTitle">➕ নতুন স্টক এন্ট্রি</h5><button type="button" class="cm-x" onclick="hideModal('stockModal')">✕</button></div>
+    <div class="cm-body">
+      <div class="row g-2">
+        <div class="col-6"><label class="form-label small">তারিখ</label><div id="s_date"></div></div>
+        <div class="col-6"><label class="form-label small">ক্লাস</label><input value="শোভন" class="form-control" readonly></div>
+        <div class="col-12"><label class="form-label small">ট্রেন</label><select id="s_train" class="form-select"></select></div>
+        <div class="col-12"><label class="form-label small">স্টেশন</label><select id="s_station" class="form-select"></select></div>
+        <div class="col-6"><label class="form-label small">পরিমাণ</label><input type="number" id="s_qty" class="form-control" min="1"></div>
+        <div class="col-6"><label class="form-label small">নোট</label><input id="s_note" class="form-control"></div>
       </div>
-      <div class="modal-body">
-        <div class="row g-2">
-          <div class="col-6"><label class="form-label small">তারিখ</label><input type="date" id="s_date" class="form-control"></div>
-          <div class="col-6"><label class="form-label small">ক্লাস</label><input value="শোভন" class="form-control" readonly></div>
-          <div class="col-12"><label class="form-label small">ট্রেন</label><select id="s_train" class="form-select"></select></div>
-          <div class="col-12"><label class="form-label small">স্টেশন</label><select id="s_station" class="form-select"></select></div>
-          <div class="col-6"><label class="form-label small">পরিমাণ</label><input type="number" id="s_qty" class="form-control" min="1"></div>
-          <div class="col-6"><label class="form-label small">নোট</label><input id="s_note" class="form-control"></div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-light" data-bs-dismiss="modal">✖ বাতিল</button>
-        <button type="button" class="btn btn-primary px-4" id="s_btn" onclick="saveStock()">সেভ</button>
-      </div>
+    </div>
+    <div class="cm-foot">
+      <button type="button" class="btn btn-light" onclick="hideModal('stockModal')">✖ বাতিল</button>
+      <button type="button" class="btn btn-primary px-4" id="s_btn" onclick="saveStock()">সেভ</button>
     </div>
   </div>
 </div>
 
-<!-- ============= ISSUE ENTRY MODAL ============= -->
-<div class="modal fade entry-modal" id="issueModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content shadow-lg">
-      <div class="modal-header">
-        <h5 class="modal-title fw-bold" id="issueFormTitle">➕ নতুন ইস্যু</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<!-- ============= ISSUE ENTRY ============= -->
+<div class="cm-overlay" id="issueModal">
+  <div class="cm-card">
+    <div class="cm-head h-issue"><h5 id="issueFormTitle">➕ নতুন ইস্যু</h5><button type="button" class="cm-x" onclick="hideModal('issueModal')">✕</button></div>
+    <div class="cm-body">
+      <div class="row g-2">
+        <div class="col-6"><label class="form-label small">তারিখ</label><div id="i_date"></div></div>
+        <div class="col-6"><label class="form-label small">পরিমাণ</label><input type="number" id="i_qty" class="form-control" min="1"></div>
+        <div class="col-12"><label class="form-label small">সহকারী</label><select id="i_assistant" class="form-select"></select></div>
+        <div class="col-12"><label class="form-label small">ট্রেন</label><select id="i_train" class="form-select"></select></div>
+        <div class="col-12"><label class="form-label small">স্টেশন</label><select id="i_station" class="form-select"></select></div>
       </div>
-      <div class="modal-body">
-        <div class="row g-2">
-          <div class="col-6"><label class="form-label small">তারিখ</label><input type="date" id="i_date" class="form-control"></div>
-          <div class="col-6"><label class="form-label small">পরিমাণ</label><input type="number" id="i_qty" class="form-control" min="1"></div>
-          <div class="col-12"><label class="form-label small">সহকারী</label><select id="i_assistant" class="form-select"></select></div>
-          <div class="col-12"><label class="form-label small">ট্রেন</label><select id="i_train" class="form-select"></select></div>
-          <div class="col-12"><label class="form-label small">স্টেশন</label><select id="i_station" class="form-select"></select></div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-light" data-bs-dismiss="modal">✖ বাতিল</button>
-        <button type="button" class="btn btn-success px-4" id="i_btn" onclick="saveIssue()">সেভ</button>
-      </div>
+    </div>
+    <div class="cm-foot">
+      <button type="button" class="btn btn-light" onclick="hideModal('issueModal')">✖ বাতিল</button>
+      <button type="button" class="btn btn-success px-4" id="i_btn" onclick="saveIssue()">সেভ</button>
     </div>
   </div>
 </div>
 
-<!-- ============= SALE ENTRY MODAL ============= -->
-<div class="modal fade entry-modal" id="saleModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content shadow-lg">
-      <div class="modal-header">
-        <h5 class="modal-title fw-bold" id="salesFormTitle">➕ নতুন বিক্রয়</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<!-- ============= SALE ENTRY ============= -->
+<div class="cm-overlay" id="saleModal">
+  <div class="cm-card">
+    <div class="cm-head h-sale"><h5 id="salesFormTitle">➕ নতুন বিক্রয়</h5><button type="button" class="cm-x" onclick="hideModal('saleModal')">✕</button></div>
+    <div class="cm-body">
+      <div class="row g-2">
+        <div class="col-12"><label class="form-label small">তারিখ</label><div id="sa_date"></div></div>
+        <div class="col-12"><label class="form-label small">সহকারী</label><select id="sa_assistant" class="form-select"></select></div>
+        <div class="col-12"><label class="form-label small">ট্রেন</label><select id="sa_train" class="form-select"></select></div>
+        <div class="col-12"><label class="form-label small">স্টেশন</label><select id="sa_station" class="form-select"></select></div>
+        <div class="col-6"><label class="form-label small">সংখ্যা</label><input type="number" id="sa_qty" class="form-control" min="1"></div>
+        <div class="col-6"><label class="form-label small">টাকা (৳)</label><input type="number" id="sa_amount" class="form-control" min="0"></div>
       </div>
-      <div class="modal-body">
-        <div class="row g-2">
-          <div class="col-12"><label class="form-label small">তারিখ</label><input type="date" id="sa_date" class="form-control"></div>
-          <div class="col-12"><label class="form-label small">সহকারী</label><select id="sa_assistant" class="form-select"></select></div>
-          <div class="col-12"><label class="form-label small">ট্রেন</label><select id="sa_train" class="form-select"></select></div>
-          <div class="col-12"><label class="form-label small">স্টেশন</label><select id="sa_station" class="form-select"></select></div>
-          <div class="col-6"><label class="form-label small">সংখ্যা</label><input type="number" id="sa_qty" class="form-control" min="1"></div>
-          <div class="col-6"><label class="form-label small">টাকা (৳)</label><input type="number" id="sa_amount" class="form-control" min="0"></div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-light" data-bs-dismiss="modal">✖ বাতিল</button>
-        <button type="button" class="btn btn-warning px-4" id="sa_btn" onclick="saveSale()">সেভ</button>
-      </div>
+    </div>
+    <div class="cm-foot">
+      <button type="button" class="btn btn-light" onclick="hideModal('saleModal')">✖ বাতিল</button>
+      <button type="button" class="btn btn-warning px-4" id="sa_btn" onclick="saveSale()">সেভ</button>
     </div>
   </div>
 </div>
 
-<!-- ============= CONFIRM MODAL ============= -->
+<!-- ============= DATE PICKER ============= -->
+<div class="cm-overlay" id="dpOverlay">
+  <div class="dp-card" id="dpCard"></div>
+</div>
+
+<!-- ============= CONFIRM MODAL (ডিলিট/লগআউট) ============= -->
 <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
@@ -341,14 +335,12 @@ let TRAINS=[], ASSISTANTS=[], STOCK=[], ISSUE=[], SALES=[];
 let editStockId=null, editIssueId=null, editSaleId=null;
 let barChart, pieChart;
 let adminLoggedIn = false;
+let busy = false;
 
-/* ---------- 🕐 LOCAL DATE HELPERS ---------- */
+/* ---------- DATE HELPERS ---------- */
 function getLocalDate(d) {
   d = d || new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 function normalizeDate(v) {
   if (!v) return '';
@@ -359,28 +351,149 @@ function normalizeDate(v) {
   if (isNaN(d.getTime())) return '';
   return getLocalDate(d);
 }
+function parseYMD(s){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');
+  return m ? new Date(+m[1],+m[2]-1,+m[3]) : null;
+}
 
-/* ---------- MODAL HELPERS ---------- */
-function showModal(id){ bootstrap.Modal.getOrCreateInstance(document.getElementById(id)).show(); }
-function hideModal(id){ bootstrap.Modal.getOrCreateInstance(document.getElementById(id)).hide(); }
+/* ============================================================
+   🎨 কাস্টম তারিখ নির্বাচক
+   ============================================================ */
+const BN_DIG='০১২৩৪৫৬৭৮৯';
+const bn = n => String(n).replace(/\d/g, d=>BN_DIG[d]);
+const BN_MON=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const BN_WD=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+const BN_WD_S=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'];
+
+let dpTarget=null, dpY=0, dpM=0;
+
+function initDP(el){
+  let val='';
+  el.classList.add('dp');
+  el.tabIndex=0;
+  el.innerHTML='<span>📅</span><span class="dp-txt"></span><span class="dp-arr">▼</span>';
+  const txt=el.querySelector('.dp-txt');
+  const paint=()=>{
+    const d=parseYMD(val);
+    if(d){ txt.textContent=`${bn(d.getDate())} ${BN_MON[d.getMonth()]} ${bn(d.getFullYear())}`; txt.classList.remove('ph'); }
+    else { txt.textContent=el.dataset.ph||'তারিখ বাছাই করুন'; txt.classList.add('ph'); }
+  };
+  // .value প্রোপার্টি দিয়ে আগের কোড অপরিবর্তিত থাকে
+  Object.defineProperty(el,'value',{ get(){return val;}, set(v){ val=v?normalizeDate(v):''; paint(); }, configurable:true });
+  paint();
+  el.addEventListener('click',()=>openDP(el));
+  el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openDP(el); } });
+}
+function openDP(el){
+  dpTarget=el;
+  const d=parseYMD(el.value)||new Date();
+  dpY=d.getFullYear(); dpM=d.getMonth();
+  renderDP();
+  document.getElementById('dpOverlay').classList.add('open');
+}
+function closeDP(){
+  document.getElementById('dpOverlay').classList.remove('open');
+  dpTarget=null;
+}
+function pickDate(v){
+  if(dpTarget){
+    dpTarget.value=v;
+    dpTarget.dispatchEvent(new Event('change'));
+  }
+  closeDP();
+}
+function renderDP(){
+  const pad=n=>String(n).padStart(2,'0');
+  const sel=dpTarget.value, today=getLocalDate();
+  const shown=parseYMD(sel)||new Date();
+  const startWd=new Date(dpY,dpM,1).getDay();
+  const days=new Date(dpY,dpM+1,0).getDate();
+
+  let cells=BN_WD_S.map((w,i)=>`<div class="dp-wd ${i===5?'fri':''}">${w}</div>`).join('');
+  for(let i=0;i<startWd;i++) cells+='<span></span>';
+  for(let d=1; d<=days; d++){
+    const ymd=`${dpY}-${pad(dpM+1)}-${pad(d)}`;
+    const wd=(startWd+d-1)%7;
+    const cls=[ymd===sel?'sel':'', ymd===today?'today':'', wd===5?'fri':''].join(' ');
+    cells+=`<button type="button" class="dp-day ${cls}" data-d="${ymd}">${bn(d)}</button>`;
+  }
+
+  const topSmall = sel ? bn(shown.getFullYear()) : 'তারিখ বাছাই করুন';
+  const topBig = sel ? `${BN_WD[shown.getDay()]}, ${bn(shown.getDate())} ${BN_MON[shown.getMonth()]}` : 'কোনো তারিখ নেই';
+
+  document.getElementById('dpCard').innerHTML=`
+    <div class="dp-top"><small>${topSmall}</small><div class="big">${topBig}</div></div>
+    <div class="dp-nav">
+      <div class="grp"><button type="button" data-nav="-12">«</button><button type="button" data-nav="-1">‹</button></div>
+      <div class="ttl">${BN_MON[dpM]} ${bn(dpY)}</div>
+      <div class="grp"><button type="button" data-nav="1">›</button><button type="button" data-nav="12">»</button></div>
+    </div>
+    <div class="dp-grid">${cells}</div>
+    <div class="dp-foot">
+      <button type="button" data-d="${today}">আজ</button>
+      <button type="button" data-d="${getLocalDate(new Date(Date.now()-86400000))}">গতকাল</button>
+      ${dpTarget.dataset.clear ? '<button type="button" class="clr" data-clear="1">মুছুন</button>' : ''}
+      <button type="button" class="cls" data-close="1">বন্ধ</button>
+    </div>`;
+}
+document.getElementById('dpCard').addEventListener('click', e=>{
+  const nav=e.target.closest('[data-nav]');
+  if(nav){
+    const n=parseInt(nav.dataset.nav,10);
+    const t=new Date(dpY,dpM+n,1);
+    dpY=t.getFullYear(); dpM=t.getMonth();
+    renderDP(); return;
+  }
+  const dd=e.target.closest('[data-d]');
+  if(dd){ pickDate(dd.dataset.d); return; }
+  if(e.target.closest('[data-clear]')){ pickDate(''); return; }
+  if(e.target.closest('[data-close]')){ closeDP(); }
+});
+document.getElementById('dpOverlay').addEventListener('click', e=>{ if(e.target.id==='dpOverlay') closeDP(); });
+
+/* তারিখ ফিল্ড চালু করা */
+['s_date','i_date','sa_date','filterFrom','filterTo'].forEach(id=>initDP(document.getElementById(id)));
+['filterFrom','filterTo'].forEach(id=>document.getElementById(id).addEventListener('change',()=>renderDashboard()));
+
+/* ============================================================
+   এন্ট্রি পপ-আপ (নিজস্ব) — ফ্রিজ সমস্যা এড়াতে Bootstrap মডাল বাদ
+   ============================================================ */
+const ENTRY_RESET = {
+  stockModal: ()=>resetStockForm(),
+  issueModal: ()=>resetIssueForm(),
+  saleModal:  ()=>resetSaleForm()
+};
+function showModal(id){
+  document.getElementById(id).classList.add('open');
+  document.body.classList.add('cm-lock');
+}
+function hideModal(id){
+  document.getElementById(id).classList.remove('open');
+  if(!document.querySelector('.cm-overlay.open')) document.body.classList.remove('cm-lock');
+  if(ENTRY_RESET[id]) ENTRY_RESET[id]();
+}
+Object.keys(ENTRY_RESET).forEach(id=>{
+  document.getElementById(id).addEventListener('mousedown', e=>{ if(e.target.id===id) hideModal(id); });
+});
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Escape') return;
+  if(document.getElementById('dpOverlay').classList.contains('open')){ closeDP(); return; }
+  Object.keys(ENTRY_RESET).forEach(id=>{ if(document.getElementById(id).classList.contains('open')) hideModal(id); });
+});
 
 /* ---------- CONFIRM MODAL ---------- */
 let confirmModalInstance = null;
-
 function showConfirm(opts) {
   return new Promise((resolve) => {
     const modalEl = document.getElementById('confirmModal');
-    if (!confirmModalInstance) {
-      confirmModalInstance = new bootstrap.Modal(modalEl);
-    }
+    if (!confirmModalInstance) confirmModalInstance = new bootstrap.Modal(modalEl);
     const modal = confirmModalInstance;
 
     document.getElementById('confirmTitle').textContent = opts.title || 'নিশ্চিত করুন';
     document.getElementById('confirmMsg').textContent   = opts.message || 'আপনি কি নিশ্চিত?';
-
     const iconEl = document.getElementById('confirmIcon');
     iconEl.className   = 'modal-icon ' + (opts.danger ? 'danger' : 'warn');
-    iconEl.textContent = opts.danger ? '🗑️' : '✏️';
+    iconEl.textContent = opts.danger ? '🗑️' : '❓';
 
     const oldBtn = document.getElementById('confirmOkBtn');
     const okBtn = oldBtn.cloneNode(true);
@@ -390,18 +503,13 @@ function showConfirm(opts) {
 
     let result = false;
     okBtn.addEventListener('click', () => { result = true; modal.hide(); });
-
-    const onHidden = () => {
-      modalEl.removeEventListener('hidden.bs.modal', onHidden);
-      resolve(result);
-    };
+    const onHidden = () => { modalEl.removeEventListener('hidden.bs.modal', onHidden); resolve(result); };
     modalEl.addEventListener('hidden.bs.modal', onHidden);
-
     modal.show();
   });
 }
 
-/* ---------- API CALL ---------- */
+/* ---------- API ---------- */
 async function apiCall(params) {
   const url = new URL(API_URL);
   url.searchParams.set('key', API_KEY);
@@ -412,7 +520,7 @@ async function apiCall(params) {
   return json;
 }
 
-/* ---------- VIEW SWITCHER ---------- */
+/* ---------- VIEWS ---------- */
 function hideAllViews(){
   ['view-dashboard','view-admin-gate','view-admin'].forEach(id=>document.getElementById(id).classList.add('hidden'));
 }
@@ -449,12 +557,7 @@ function showAdmin(){
   renderStockTable(); renderIssueTable(); renderSalesTable();
 }
 async function adminLogout(){
-  const ok = await showConfirm({
-    title: 'লগআউট করবেন?',
-    message: 'আপনি কি অ্যাডমিন প্যানেল থেকে লগআউট করতে চান?',
-    okText: 'হ্যাঁ, লগআউট',
-    danger: false
-  });
+  const ok = await showConfirm({ title:'লগআউট করবেন?', message:'আপনি কি অ্যাডমিন প্যানেল থেকে লগআউট করতে চান?', okText:'হ্যাঁ, লগআউট', danger:false });
   if(!ok) return;
   adminLoggedIn = false;
   document.getElementById('logoutBtn').classList.add('hidden');
@@ -497,7 +600,6 @@ async function loadAll() {
     alert('ডেটা লোড ব্যর্থ: ' + e.message);
   }
 }
-
 function setStatus(state, msg) {
   const b = document.getElementById('statusBadge');
   if (state==='loading') { b.className='badge bg-secondary ms-auto'; b.textContent='⏳ লোড হচ্ছে...'; }
@@ -506,34 +608,32 @@ function setStatus(state, msg) {
   else { b.className='badge bg-danger ms-auto'; b.textContent='❌ ' + (msg||'সংযোগ ব্যর্থ'); }
 }
 
-/* ---------- SELECT BUILDERS ---------- */
+/* ---------- SELECTS ---------- */
 function fillSelect(el, items, valKey, labelFn, placeholder) {
+  const keep = el.value;
   el.innerHTML = `<option value="">${placeholder}</option>`;
-  items.forEach(it => {
-    const o=document.createElement('option'); o.value=it[valKey]; o.textContent=labelFn(it); el.appendChild(o);
-  });
+  items.forEach(it => { const o=document.createElement('option'); o.value=it[valKey]; o.textContent=labelFn(it); el.appendChild(o); });
+  if(keep) el.value = keep;
 }
 function buildSelects() {
   const uniq={}; TRAINS.forEach(t=>uniq[t.train_no]=t.train_name);
   const trainArr=Object.entries(uniq).map(([no,n])=>({no:+no,name:n}));
   const stationArr=[...new Set(TRAINS.map(t=>t.station))].map(s=>({s}));
+  const tl=t=>`${t.no} - ${t.name}`;
 
-  fillSelect(document.getElementById('filterTrain'), trainArr,'no',t=>`${t.no} - ${t.name}`,'সব ট্রেন');
+  fillSelect(document.getElementById('filterTrain'), trainArr,'no',tl,'সব ট্রেন');
   fillSelect(document.getElementById('filterStation'), stationArr,'s',x=>x.s,'সব স্টেশন');
-
-  fillSelect(document.getElementById('s_train'), trainArr,'no',t=>`${t.no} - ${t.name}`,'ট্রেন');
+  fillSelect(document.getElementById('s_train'), trainArr,'no',tl,'ট্রেন');
   fillSelect(document.getElementById('s_station'), stationArr,'s',x=>x.s,'স্টেশন');
-
   fillSelect(document.getElementById('i_assistant'), ASSISTANTS.map(a=>({a})),'a',x=>x.a,'সহকারী');
-  fillSelect(document.getElementById('i_train'), trainArr,'no',t=>`${t.no} - ${t.name}`,'ট্রেন');
+  fillSelect(document.getElementById('i_train'), trainArr,'no',tl,'ট্রেন');
   fillSelect(document.getElementById('i_station'), stationArr,'s',x=>x.s,'স্টেশন');
-
   fillSelect(document.getElementById('sa_assistant'), ASSISTANTS.map(a=>({a})),'a',x=>x.a,'সহকারী');
-  fillSelect(document.getElementById('sa_train'), trainArr,'no',t=>`${t.no} - ${t.name}`,'ট্রেন');
+  fillSelect(document.getElementById('sa_train'), trainArr,'no',tl,'ট্রেন');
   fillSelect(document.getElementById('sa_station'), stationArr,'s',x=>x.s,'স্টেশন');
 
   const today = getLocalDate();
-  ['s_date','i_date','sa_date'].forEach(id=>{const el=document.getElementById(id);if(!el.value)el.value=today;});
+  ['s_date','i_date','sa_date'].forEach(id=>{ const el=document.getElementById(id); if(!el.value) el.value=today; });
 
   document.getElementById('filterTrain').onchange = function(){
     const sSel=document.getElementById('filterStation');
@@ -570,10 +670,7 @@ function renderDashboard() {
     byA[x.assistant]=byA[x.assistant]||{issued:0,sold:0,amount:0};
     byA[x.assistant].sold+=x.qty;byA[x.assistant].amount+=x.amount;
   });
-
-  Object.values(bySt).forEach(s=>{
-    const t=TRAINS.find(x=>x.train_no===s.train_no); if(t)s.train_name=t.train_name;
-  });
+  Object.values(bySt).forEach(s=>{ const t=TRAINS.find(x=>x.train_no===s.train_no); if(t)s.train_name=t.train_name; });
 
   document.getElementById('totalStock').textContent=tS;
   document.getElementById('totalIssued').textContent=tI;
@@ -616,8 +713,7 @@ function renderDashboard() {
   if(pieChart)pieChart.destroy();
   pieChart=new Chart(document.getElementById('pieChart'),{type:'doughnut',
     data:{labels:['অবশিষ্ট','সহকারীর কাছে','বিক্রীত'],
-      datasets:[{data:[Math.max(0,tS-tI),Math.max(0,tI-tSold),Math.max(0,tSold)],
-        backgroundColor:['#ef4444','#f59e0b','#10b981']}]},
+      datasets:[{data:[Math.max(0,tS-tI),Math.max(0,tI-tSold),Math.max(0,tSold)],backgroundColor:['#ef4444','#f59e0b','#10b981']}]},
     options:{plugins:{legend:{position:'bottom'}}}});
 }
 
@@ -671,12 +767,10 @@ function resetStockForm(){
   document.getElementById('s_station').value='';
   renderStockTable();
 }
-function openStockModal(){
-  resetStockForm();
-  showModal('stockModal');
-}
+function openStockModal(){ resetStockForm(); showModal('stockModal'); }
 
 async function saveStock() {
+  if(busy) return;
   const p={
     date:document.getElementById('s_date').value,
     train_no:document.getElementById('s_train').value,
@@ -687,8 +781,8 @@ async function saveStock() {
   };
   if(!p.date||!p.train_no||!p.station||!p.qty) return alert('সব ঘর পূরণ করুন');
   if(Number(p.qty) <= 0) return alert('পরিমাণ ০ এর বেশি হতে হবে');
-  const isEdit=!!editStockId;
-  const id=editStockId;
+  const id=editStockId, isEdit=!!id;
+  busy=true;
   try {
     setStatus('saving');
     await apiCall(isEdit?{action:'updateStock',id,...p}:{action:'addStock',...p});
@@ -696,18 +790,11 @@ async function saveStock() {
     await loadAll();
     toast(isEdit?'আপডেট হয়েছে ✅':'সেভ হয়েছে ✅');
   } catch(e){ alert(e.message); setStatus('error', e.message); }
+  finally { busy=false; }
 }
-
-async function editStock(id){
+function editStock(id){
   const r=STOCK.find(x=>String(x.id)===String(id));
   if(!r){ alert('রেকর্ড পাওয়া যায়নি — রিফ্রেশ করুন'); return; }
-  const ok = await showConfirm({
-    title: 'এডিট করতে চান?',
-    message: `ID: ${r.id} — ${normalizeDate(r.date)}, ট্রেন ${r.train_no}, ${r.station}, পরিমাণ ${r.qty}। এডিট করবেন?`,
-    okText: '✏️ এডিট',
-    danger: false
-  });
-  if(!ok) return;
   editStockId=r.id;
   document.getElementById('s_date').value=normalizeDate(r.date);
   document.getElementById('s_train').value=r.train_no;
@@ -734,12 +821,10 @@ function resetIssueForm(){
   document.getElementById('i_station').value='';
   renderIssueTable();
 }
-function openIssueModal(){
-  resetIssueForm();
-  showModal('issueModal');
-}
+function openIssueModal(){ resetIssueForm(); showModal('issueModal'); }
 
 async function saveIssue(){
+  if(busy) return;
   const p={
     date:document.getElementById('i_date').value,
     assistant:document.getElementById('i_assistant').value,
@@ -752,16 +837,12 @@ async function saveIssue(){
   if(Number(p.qty) <= 0) return alert('পরিমাণ ০ এর বেশি হতে হবে');
 
   const prevQty = editIssueId ? (ISSUE.find(x=>String(x.id)===String(editIssueId))?.qty || 0) : 0;
-  const stockQty = STOCK.filter(x=>x.train_no==p.train_no && x.station===p.station)
-                        .reduce((s,x)=>s+x.qty,0);
-  const issuedQty = ISSUE.filter(x=>x.train_no==p.train_no && x.station===p.station)
-                         .reduce((s,x)=>s+x.qty,0) - prevQty;
-  if(Number(p.qty) > stockQty - issuedQty){
-    return alert(`স্টক পর্যাপ্ত নয়! অবশিষ্ট: ${stockQty - issuedQty}`);
-  }
+  const stockQty = STOCK.filter(x=>x.train_no==p.train_no && x.station===p.station).reduce((s,x)=>s+x.qty,0);
+  const issuedQty = ISSUE.filter(x=>x.train_no==p.train_no && x.station===p.station).reduce((s,x)=>s+x.qty,0) - prevQty;
+  if(Number(p.qty) > stockQty - issuedQty) return alert(`স্টক পর্যাপ্ত নয়! অবশিষ্ট: ${stockQty - issuedQty}`);
 
-  const isEdit=!!editIssueId;
-  const id=editIssueId;
+  const id=editIssueId, isEdit=!!id;
+  busy=true;
   try {
     setStatus('saving');
     await apiCall(isEdit?{action:'updateIssue',id,...p}:{action:'addIssue',...p});
@@ -769,17 +850,11 @@ async function saveIssue(){
     await loadAll();
     toast(isEdit?'আপডেট হয়েছে ✅':'সেভ হয়েছে ✅');
   } catch(e){ alert(e.message); setStatus('error', e.message); }
+  finally { busy=false; }
 }
-async function editIssue(id){
+function editIssue(id){
   const r=ISSUE.find(x=>String(x.id)===String(id));
   if(!r){ alert('রেকর্ড পাওয়া যায়নি — রিফ্রেশ করুন'); return; }
-  const ok = await showConfirm({
-    title: 'এডিট করতে চান?',
-    message: `ID: ${r.id} — ${normalizeDate(r.date)}, ${r.assistant}, ট্রেন ${r.train_no}, ${r.station}, পরিমাণ ${r.qty}। এডিট করবেন?`,
-    okText: '✏️ এডিট',
-    danger: false
-  });
-  if(!ok) return;
   editIssueId=r.id;
   document.getElementById('i_date').value=normalizeDate(r.date);
   document.getElementById('i_assistant').value=r.assistant;
@@ -807,12 +882,10 @@ function resetSaleForm(){
   document.getElementById('sa_station').value='';
   renderSalesTable();
 }
-function openSaleModal(){
-  resetSaleForm();
-  showModal('saleModal');
-}
+function openSaleModal(){ resetSaleForm(); showModal('saleModal'); }
 
 async function saveSale(){
+  if(busy) return;
   const p={
     date:document.getElementById('sa_date').value,
     assistant:document.getElementById('sa_assistant').value,
@@ -822,21 +895,17 @@ async function saveSale(){
     qty:document.getElementById('sa_qty').value,
     amount:document.getElementById('sa_amount').value
   };
-  if(!p.date||!p.assistant||!p.train_no||!p.station||!p.qty||!p.amount) return alert('সব ঘর পূরণ করুন');
+  if(!p.date||!p.assistant||!p.train_no||!p.station||!p.qty||p.amount==='') return alert('সব ঘর পূরণ করুন');
   if(Number(p.qty) <= 0) return alert('সংখ্যা ০ এর বেশি হতে হবে');
   if(Number(p.amount) < 0) return alert('টাকা ঋণাত্মক হতে পারে না');
 
   const prevQty = editSaleId ? (SALES.find(x=>String(x.id)===String(editSaleId))?.qty || 0) : 0;
-  const issuedToAst = ISSUE.filter(x=>x.assistant===p.assistant && x.train_no==p.train_no && x.station===p.station)
-                           .reduce((s,x)=>s+x.qty,0);
-  const soldByAst   = SALES.filter(x=>x.assistant===p.assistant && x.train_no==p.train_no && x.station===p.station)
-                           .reduce((s,x)=>s+x.qty,0) - prevQty;
-  if(Number(p.qty) > issuedToAst - soldByAst){
-    return alert(`সহকারীর কাছে পর্যাপ্ত টিকিট নেই! অবশিষ্ট: ${issuedToAst - soldByAst}`);
-  }
+  const issuedToAst = ISSUE.filter(x=>x.assistant===p.assistant && x.train_no==p.train_no && x.station===p.station).reduce((s,x)=>s+x.qty,0);
+  const soldByAst   = SALES.filter(x=>x.assistant===p.assistant && x.train_no==p.train_no && x.station===p.station).reduce((s,x)=>s+x.qty,0) - prevQty;
+  if(Number(p.qty) > issuedToAst - soldByAst) return alert(`সহকারীর কাছে পর্যাপ্ত টিকিট নেই! অবশিষ্ট: ${issuedToAst - soldByAst}`);
 
-  const isEdit=!!editSaleId;
-  const id=editSaleId;
+  const id=editSaleId, isEdit=!!id;
+  busy=true;
   try {
     setStatus('saving');
     await apiCall(isEdit?{action:'updateSale',id,...p}:{action:'addSale',...p});
@@ -844,17 +913,11 @@ async function saveSale(){
     await loadAll();
     toast(isEdit?'আপডেট হয়েছে ✅':'সেভ হয়েছে ✅');
   } catch(e){ alert(e.message); setStatus('error', e.message); }
+  finally { busy=false; }
 }
-async function editSale(id){
+function editSale(id){
   const r=SALES.find(x=>String(x.id)===String(id));
   if(!r){ alert('রেকর্ড পাওয়া যায়নি — রিফ্রেশ করুন'); return; }
-  const ok = await showConfirm({
-    title: 'এডিট করতে চান?',
-    message: `ID: ${r.id} — ${normalizeDate(r.date)}, ${r.assistant}, ট্রেন ${r.train_no}, ${r.station}, সংখ্যা ${r.qty}, ৳${r.amount}। এডিট করবেন?`,
-    okText: '✏️ এডিট',
-    danger: false
-  });
-  if(!ok) return;
   editSaleId=r.id;
   document.getElementById('sa_date').value=normalizeDate(r.date);
   document.getElementById('sa_assistant').value=r.assistant;
@@ -868,75 +931,50 @@ async function editSale(id){
   showModal('saleModal');
 }
 
-/* ---------- পপ-আপ বন্ধ হলে ফর্ম রিসেট ---------- */
-document.getElementById('stockModal').addEventListener('hidden.bs.modal', resetStockForm);
-document.getElementById('issueModal').addEventListener('hidden.bs.modal', resetIssueForm);
-document.getElementById('saleModal').addEventListener('hidden.bs.modal', resetSaleForm);
-
-/* ---------- DELETE (with Modal) ---------- */
+/* ---------- DELETE ---------- */
 async function delStock(id){
   const r = STOCK.find(x=>String(x.id)===String(id));
   const ok = await showConfirm({
-    title: 'ডিলিট করবেন?',
+    title:'ডিলিট করবেন?',
     message: r ? `ID: ${r.id} — ${normalizeDate(r.date)}, ট্রেন ${r.train_no}, ${r.station}, পরিমাণ ${r.qty}। এই রেকর্ডটি স্থায়ীভাবে ডিলিট হবে।` : 'এই রেকর্ডটি ডিলিট করবেন?',
-    okText: '🗑️ ডিলিট',
-    danger: true
+    okText:'🗑️ ডিলিট', danger:true
   });
   if(!ok) return;
-  try{
-    setStatus('saving');
-    await apiCall({action:'deleteStock', id});
-    await loadAll();
-    toast('ডিলিট হয়েছে ✅');
-  }catch(e){ alert(e.message); setStatus('error', e.message); }
+  try{ setStatus('saving'); await apiCall({action:'deleteStock', id}); await loadAll(); toast('ডিলিট হয়েছে ✅'); }
+  catch(e){ alert(e.message); setStatus('error', e.message); }
 }
-
 async function delIssue(id){
   const r = ISSUE.find(x=>String(x.id)===String(id));
   const ok = await showConfirm({
-    title: 'ডিলিট করবেন?',
+    title:'ডিলিট করবেন?',
     message: r ? `ID: ${r.id} — ${normalizeDate(r.date)}, ${r.assistant}, ট্রেন ${r.train_no}, ${r.station}, পরিমাণ ${r.qty}। এই রেকর্ডটি স্থায়ীভাবে ডিলিট হবে।` : 'এই রেকর্ডটি ডিলিট করবেন?',
-    okText: '🗑️ ডিলিট',
-    danger: true
+    okText:'🗑️ ডিলিট', danger:true
   });
   if(!ok) return;
-  try{
-    setStatus('saving');
-    await apiCall({action:'deleteIssue', id});
-    await loadAll();
-    toast('ডিলিট হয়েছে ✅');
-  }catch(e){ alert(e.message); setStatus('error', e.message); }
+  try{ setStatus('saving'); await apiCall({action:'deleteIssue', id}); await loadAll(); toast('ডিলিট হয়েছে ✅'); }
+  catch(e){ alert(e.message); setStatus('error', e.message); }
 }
-
 async function delSale(id){
   const r = SALES.find(x=>String(x.id)===String(id));
   const ok = await showConfirm({
-    title: 'ডিলিট করবেন?',
+    title:'ডিলিট করবেন?',
     message: r ? `ID: ${r.id} — ${normalizeDate(r.date)}, ${r.assistant}, ট্রেন ${r.train_no}, ${r.station}, সংখ্যা ${r.qty}, ৳${r.amount}। এই রেকর্ডটি স্থায়ীভাবে ডিলিট হবে।` : 'এই রেকর্ডটি ডিলিট করবেন?',
-    okText: '🗑️ ডিলিট',
-    danger: true
+    okText:'🗑️ ডিলিট', danger:true
   });
   if(!ok) return;
-  try{
-    setStatus('saving');
-    await apiCall({action:'deleteSale', id});
-    await loadAll();
-    toast('ডিলিট হয়েছে ✅');
-  }catch(e){ alert(e.message); setStatus('error', e.message); }
+  try{ setStatus('saving'); await apiCall({action:'deleteSale', id}); await loadAll(); toast('ডিলিট হয়েছে ✅'); }
+  catch(e){ alert(e.message); setStatus('error', e.message); }
 }
 
-/* ---------- ENTER KEY FOR LOGIN ---------- */
-document.getElementById('adminUser').addEventListener('keypress', e=>{
-  if(e.key === 'Enter') document.getElementById('adminPass').focus();
-});
-document.getElementById('adminPass').addEventListener('keypress', e=>{
-  if(e.key === 'Enter') tryAdminLogin();
-});
+/* ---------- LOGIN ENTER KEY ---------- */
+document.getElementById('adminUser').addEventListener('keypress', e=>{ if(e.key==='Enter') document.getElementById('adminPass').focus(); });
+document.getElementById('adminPass').addEventListener('keypress', e=>{ if(e.key==='Enter') tryAdminLogin(); });
 
 /* ---------- START ---------- */
 window.addEventListener('load', () => {
   adminLoggedIn = false;
   document.getElementById('logoutBtn').classList.add('hidden');
+  ['s_date','i_date','sa_date'].forEach(id=>{ document.getElementById(id).value=getLocalDate(); });
   loadAll();
   showDashboard();
 });
