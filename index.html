@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ট্রেন টিকেট সিস্টেম</title>
+<title>হারবাং টিকেট স্টক</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -11,7 +11,6 @@
 <style>
   * { font-family: 'Hind Siliguri', sans-serif; }
   body { background: #f4f6fb; }
-  body.cm-lock { overflow: hidden; }
 
   .header-section { background: linear-gradient(90deg,#1e3a8a,#1e40af); color:#fff; padding:18px 24px; box-shadow:0 2px 10px rgba(0,0,0,.15); }
   .header-section h3 { margin:0; font-weight:700; font-size:1.5rem; }
@@ -55,7 +54,7 @@
   .admin-actions .btn { flex:1 1 0; min-width:110px; font-weight:600; padding:10px 8px; }
 
   /* ============ নিজস্ব এন্ট্রি পপ-আপ (Bootstrap মডাল নয়) ============ */
-  .cm-overlay { position:fixed; inset:0; background:rgba(15,23,42,.55); display:none; align-items:center; justify-content:center; z-index:2000; padding:12px; backdrop-filter:blur(2px); }
+  .cm-overlay { position:fixed; inset:0; background:rgba(15,23,42,.55); display:none; align-items:center; justify-content:center; z-index:2000; padding:12px; overscroll-behavior:contain; }
   .cm-overlay.open { display:flex; }
   .cm-card { background:#fff; border-radius:20px; width:100%; max-width:480px; max-height:92vh; overflow:auto; box-shadow:0 20px 50px rgba(0,0,0,.3); animation:cmPop .22s ease; }
   @keyframes cmPop { from{transform:translateY(16px) scale(.97);opacity:0} to{transform:none;opacity:1} }
@@ -67,6 +66,11 @@
   .cm-x { background:rgba(255,255,255,.2); border:0; color:#fff; width:32px; height:32px; border-radius:50%; font-size:1rem; line-height:1; }
   .cm-body { padding:18px 20px 6px; }
   .cm-foot { padding:12px 20px 18px; display:flex; gap:10px; justify-content:flex-end; }
+  .cm-err { margin:4px 20px 0; padding:8px 12px; border-radius:10px; background:#fee2e2; color:#991b1b; font-size:.88rem; font-weight:500; }
+  .cm-err.hidden { display:none !important; }
+  .spin { display:inline-block; width:14px; height:14px; border:2px solid rgba(255,255,255,.5); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; vertical-align:-2px; margin-right:6px; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .chart-wrap { position:relative; width:100%; height:260px; }
 
   /* ============ আকর্ষণীয় তারিখ নির্বাচক ============ */
   .dp { display:flex; align-items:center; gap:8px; border:1px solid #cbd5e1; background:#fff; border-radius:10px; padding:7px 12px; cursor:pointer; min-height:38px; transition:.15s; }
@@ -107,7 +111,7 @@
 <div id="toastBox" class="position-fixed top-0 end-0 p-3" style="z-index:9999"></div>
 
 <div class="header-section">
-  <h3>🚆 ট্রেন টিকেট সিস্টেম</h3>
+  <h3>🚆হারবাং টিকেট স্টক</h3>
 </div>
 
 <div class="control-bar">
@@ -150,8 +154,8 @@
     </div>
 
     <div class="row g-3 mb-3">
-      <div class="col-lg-8"><div class="card-box p-3"><h6 class="fw-bold mb-2">📈 স্টক চার্ট</h6><canvas id="barChart" height="110"></canvas></div></div>
-      <div class="col-lg-4"><div class="card-box p-3"><h6 class="fw-bold mb-2">🥧 স্টক অবস্থা</h6><canvas id="pieChart" height="180"></canvas></div></div>
+      <div class="col-lg-8"><div class="card-box p-3"><h6 class="fw-bold mb-2">📈 স্টক চার্ট</h6><div class="chart-wrap"><canvas id="barChart"></canvas></div></div></div>
+      <div class="col-lg-4"><div class="card-box p-3"><h6 class="fw-bold mb-2">🥧 স্টক অবস্থা</h6><div class="chart-wrap"><canvas id="pieChart"></canvas></div></div></div>
     </div>
 
     <div class="card-box mb-3">
@@ -252,6 +256,7 @@
         <div class="col-6"><label class="form-label small">নোট</label><input id="s_note" class="form-control"></div>
       </div>
     </div>
+    <div class="cm-err hidden" id="stockErr"></div>
     <div class="cm-foot">
       <button type="button" class="btn btn-light" onclick="hideModal('stockModal')">✖ বাতিল</button>
       <button type="button" class="btn btn-primary px-4" id="s_btn" onclick="saveStock()">সেভ</button>
@@ -272,6 +277,7 @@
         <div class="col-12"><label class="form-label small">স্টেশন</label><select id="i_station" class="form-select"></select></div>
       </div>
     </div>
+    <div class="cm-err hidden" id="issueErr"></div>
     <div class="cm-foot">
       <button type="button" class="btn btn-light" onclick="hideModal('issueModal')">✖ বাতিল</button>
       <button type="button" class="btn btn-success px-4" id="i_btn" onclick="saveIssue()">সেভ</button>
@@ -293,6 +299,7 @@
         <div class="col-6"><label class="form-label small">টাকা (৳)</label><input type="number" id="sa_amount" class="form-control" min="0"></div>
       </div>
     </div>
+    <div class="cm-err hidden" id="saleErr"></div>
     <div class="cm-foot">
       <button type="button" class="btn btn-light" onclick="hideModal('saleModal')">✖ বাতিল</button>
       <button type="button" class="btn btn-warning px-4" id="sa_btn" onclick="saveSale()">সেভ</button>
@@ -477,14 +484,25 @@ const ENTRY_RESET = {
   issueModal: ()=>resetIssueForm(),
   saleModal:  ()=>resetSaleForm()
 };
+const ERR_BOX = { stockModal:'stockErr', issueModal:'issueErr', saleModal:'saleErr' };
+function modalErr(id,msg){
+  const el=document.getElementById(ERR_BOX[id]); if(!el) return;
+  if(msg){ el.textContent='❌ '+msg; el.classList.remove('hidden'); } else { el.textContent=''; el.classList.add('hidden'); }
+}
 function showModal(id){
+  modalErr(id,'');
   document.getElementById(id).classList.add('open');
-  document.body.classList.add('cm-lock');
 }
 function hideModal(id){
   document.getElementById(id).classList.remove('open');
-  if(!document.querySelector('.cm-overlay.open')) document.body.classList.remove('cm-lock');
+  modalErr(id,'');
   if(ENTRY_RESET[id]) ENTRY_RESET[id]();
+}
+/* সেভ বাটনের অবস্থা: লোডিং চলাকালীন বাটন বন্ধ, বাতিল সবসময় চালু */
+function setBtnLoading(btnId, on){
+  const b=document.getElementById(btnId); if(!b) return;
+  if(on){ b.dataset.t=b.textContent; b.disabled=true; b.innerHTML='<span class="spin"></span>সেভ হচ্ছে...'; }
+  else { b.disabled=false; if(b.dataset.t) b.textContent=b.dataset.t; }
 }
 Object.keys(ENTRY_RESET).forEach(id=>{
   document.getElementById(id).addEventListener('mousedown', e=>{ if(e.target.id===id) hideModal(id); });
@@ -529,8 +547,18 @@ async function apiCall(params) {
   url.searchParams.set('key', API_KEY);
   if (ADMIN_TOKEN) url.searchParams.set('token', ADMIN_TOKEN);
   Object.entries(params).forEach(([k,v]) => url.searchParams.set(k, v));
-  const res = await fetch(url.toString(), { method:'GET', redirect:'follow' });
-  const json = await res.json();
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 30000);
+  let json;
+  try {
+    const res = await fetch(url.toString(), { method:'GET', redirect:'follow', signal:ctrl.signal });
+    const text = await res.text();
+    try { json = JSON.parse(text); }
+    catch(_) { throw new Error('সার্ভার থেকে সঠিক উত্তর আসেনি — Apps Script নতুন ভার্সনে ডিপ্লয় করা আছে কি না দেখুন'); }
+  } catch(e) {
+    if (e.name === 'AbortError') throw new Error('সার্ভার সাড়া দিচ্ছে না (৩০ সেকেন্ড) — ইন্টারনেট দেখে আবার চেষ্টা করুন');
+    throw e;
+  } finally { clearTimeout(timer); }
   if (!json.success) {
     if (json.code === 'AUTH') forceLogout();
     throw new Error(json.error || 'API error');
@@ -608,7 +636,7 @@ function toast(msg, type) {
   el.style.transition = 'opacity .3s';
   el.textContent = msg;
   box.appendChild(el);
-  setTimeout(()=>{ el.style.opacity = '0'; setTimeout(()=>el.remove(), 300); }, 2500);
+  setTimeout(()=>{ el.style.opacity = '0'; setTimeout(()=>el.remove(), 300); }, type==='danger' ? 6000 : 2500);
 }
 
 /* ---------- LOAD ALL ---------- */
@@ -628,7 +656,7 @@ async function loadAll() {
     if(adminLoggedIn){ renderStockTable(); renderIssueTable(); renderSalesTable(); }
   } catch(e) {
     setStatus('error', e.message);
-    alert('ডেটা লোড ব্যর্থ: ' + e.message);
+    toast('ডেটা লোড ব্যর্থ: ' + e.message, 'danger');
   }
 }
 function setStatus(state, msg) {
@@ -678,6 +706,7 @@ function buildSelects() {
 
 /* ---------- DASHBOARD ---------- */
 function renderDashboard() {
+  if(document.getElementById('view-dashboard').classList.contains('hidden')) return;
   const fT=document.getElementById('filterTrain').value;
   const fS=document.getElementById('filterStation').value;
   const fF=document.getElementById('filterFrom').value;
@@ -739,13 +768,13 @@ function renderDashboard() {
       {label:'ইস্যু',data:rows.map(r=>r.issued),backgroundColor:'#f59e0b'},
       {label:'বিক্রয়',data:rows.map(r=>r.sold),backgroundColor:'#10b981'}
     ]},
-    options:{responsive:true,plugins:{legend:{position:'top'}},scales:{y:{beginAtZero:true}}}
+    options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{position:'top'}},scales:{y:{beginAtZero:true}}}
   });
   if(pieChart)pieChart.destroy();
   pieChart=new Chart(document.getElementById('pieChart'),{type:'doughnut',
     data:{labels:['অবশিষ্ট','সহকারীর কাছে','বিক্রীত'],
       datasets:[{data:[Math.max(0,tS-tI),Math.max(0,tI-tSold),Math.max(0,tSold)],backgroundColor:['#ef4444','#f59e0b','#10b981']}]},
-    options:{plugins:{legend:{position:'bottom'}}}});
+    options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{position:'bottom'}}}});
 }
 
 /* ---------- ADMIN TABLES ---------- */
@@ -810,22 +839,22 @@ async function saveStock() {
     qty:document.getElementById('s_qty').value,
     note:document.getElementById('s_note').value
   };
-  if(!p.date||!p.train_no||!p.station||!p.qty) return alert('সব ঘর পূরণ করুন');
-  if(Number(p.qty) <= 0) return alert('পরিমাণ ০ এর বেশি হতে হবে');
+  if(!p.date||!p.train_no||!p.station||!p.qty) return modalErr('stockModal','সব ঘর পূরণ করুন');
+  if(Number(p.qty) <= 0) return modalErr('stockModal','পরিমাণ ০ এর বেশি হতে হবে');
   const id=editStockId, isEdit=!!id;
-  busy=true;
+  busy=true; modalErr('stockModal',''); setBtnLoading('s_btn',true);
   try {
     setStatus('saving');
     await apiCall(isEdit?{action:'updateStock',id,...p}:{action:'addStock',...p});
     hideModal('stockModal');
-    await loadAll();
     toast(isEdit?'আপডেট হয়েছে ✅':'সেভ হয়েছে ✅');
-  } catch(e){ alert(e.message); setStatus('error', e.message); }
-  finally { busy=false; }
+    loadAll();
+  } catch(e){ modalErr('stockModal',e.message); setStatus('error', e.message); }
+  finally { busy=false; setBtnLoading('s_btn',false); }
 }
 function editStock(id){
   const r=STOCK.find(x=>String(x.id)===String(id));
-  if(!r){ alert('রেকর্ড পাওয়া যায়নি — রিফ্রেশ করুন'); return; }
+  if(!r){ toast('রেকর্ড পাওয়া যায়নি — রিফ্রেশ করুন','danger'); return; }
   editStockId=r.id;
   document.getElementById('s_date').value=normalizeDate(r.date);
   document.getElementById('s_train').value=r.train_no;
@@ -864,28 +893,28 @@ async function saveIssue(){
     'class':'শোভন',
     qty:document.getElementById('i_qty').value
   };
-  if(!p.date||!p.assistant||!p.train_no||!p.station||!p.qty) return alert('সব ঘর পূরণ করুন');
-  if(Number(p.qty) <= 0) return alert('পরিমাণ ০ এর বেশি হতে হবে');
+  if(!p.date||!p.assistant||!p.train_no||!p.station||!p.qty) return modalErr('issueModal','সব ঘর পূরণ করুন');
+  if(Number(p.qty) <= 0) return modalErr('issueModal','পরিমাণ ০ এর বেশি হতে হবে');
 
   const prevQty = editIssueId ? (ISSUE.find(x=>String(x.id)===String(editIssueId))?.qty || 0) : 0;
   const stockQty = STOCK.filter(x=>x.train_no==p.train_no && x.station===p.station).reduce((s,x)=>s+x.qty,0);
   const issuedQty = ISSUE.filter(x=>x.train_no==p.train_no && x.station===p.station).reduce((s,x)=>s+x.qty,0) - prevQty;
-  if(Number(p.qty) > stockQty - issuedQty) return alert(`স্টক পর্যাপ্ত নয়! অবশিষ্ট: ${stockQty - issuedQty}`);
+  if(Number(p.qty) > stockQty - issuedQty) return modalErr('issueModal',`স্টক পর্যাপ্ত নয়! অবশিষ্ট: ${stockQty - issuedQty}`);
 
   const id=editIssueId, isEdit=!!id;
-  busy=true;
+  busy=true; modalErr('issueModal',''); setBtnLoading('i_btn',true);
   try {
     setStatus('saving');
     await apiCall(isEdit?{action:'updateIssue',id,...p}:{action:'addIssue',...p});
     hideModal('issueModal');
-    await loadAll();
     toast(isEdit?'আপডেট হয়েছে ✅':'সেভ হয়েছে ✅');
-  } catch(e){ alert(e.message); setStatus('error', e.message); }
-  finally { busy=false; }
+    loadAll();
+  } catch(e){ modalErr('issueModal',e.message); setStatus('error', e.message); }
+  finally { busy=false; setBtnLoading('i_btn',false); }
 }
 function editIssue(id){
   const r=ISSUE.find(x=>String(x.id)===String(id));
-  if(!r){ alert('রেকর্ড পাওয়া যায়নি — রিফ্রেশ করুন'); return; }
+  if(!r){ toast('রেকর্ড পাওয়া যায়নি — রিফ্রেশ করুন','danger'); return; }
   editIssueId=r.id;
   document.getElementById('i_date').value=normalizeDate(r.date);
   document.getElementById('i_assistant').value=r.assistant;
@@ -926,29 +955,29 @@ async function saveSale(){
     qty:document.getElementById('sa_qty').value,
     amount:document.getElementById('sa_amount').value
   };
-  if(!p.date||!p.assistant||!p.train_no||!p.station||!p.qty||p.amount==='') return alert('সব ঘর পূরণ করুন');
-  if(Number(p.qty) <= 0) return alert('সংখ্যা ০ এর বেশি হতে হবে');
-  if(Number(p.amount) < 0) return alert('টাকা ঋণাত্মক হতে পারে না');
+  if(!p.date||!p.assistant||!p.train_no||!p.station||!p.qty||p.amount==='') return modalErr('saleModal','সব ঘর পূরণ করুন');
+  if(Number(p.qty) <= 0) return modalErr('saleModal','সংখ্যা ০ এর বেশি হতে হবে');
+  if(Number(p.amount) < 0) return modalErr('saleModal','টাকা ঋণাত্মক হতে পারে না');
 
   const prevQty = editSaleId ? (SALES.find(x=>String(x.id)===String(editSaleId))?.qty || 0) : 0;
   const issuedToAst = ISSUE.filter(x=>x.assistant===p.assistant && x.train_no==p.train_no && x.station===p.station).reduce((s,x)=>s+x.qty,0);
   const soldByAst   = SALES.filter(x=>x.assistant===p.assistant && x.train_no==p.train_no && x.station===p.station).reduce((s,x)=>s+x.qty,0) - prevQty;
-  if(Number(p.qty) > issuedToAst - soldByAst) return alert(`সহকারীর কাছে পর্যাপ্ত টিকিট নেই! অবশিষ্ট: ${issuedToAst - soldByAst}`);
+  if(Number(p.qty) > issuedToAst - soldByAst) return modalErr('saleModal',`সহকারীর কাছে পর্যাপ্ত টিকিট নেই! অবশিষ্ট: ${issuedToAst - soldByAst}`);
 
   const id=editSaleId, isEdit=!!id;
-  busy=true;
+  busy=true; modalErr('saleModal',''); setBtnLoading('sa_btn',true);
   try {
     setStatus('saving');
     await apiCall(isEdit?{action:'updateSale',id,...p}:{action:'addSale',...p});
     hideModal('saleModal');
-    await loadAll();
     toast(isEdit?'আপডেট হয়েছে ✅':'সেভ হয়েছে ✅');
-  } catch(e){ alert(e.message); setStatus('error', e.message); }
-  finally { busy=false; }
+    loadAll();
+  } catch(e){ modalErr('saleModal',e.message); setStatus('error', e.message); }
+  finally { busy=false; setBtnLoading('sa_btn',false); }
 }
 function editSale(id){
   const r=SALES.find(x=>String(x.id)===String(id));
-  if(!r){ alert('রেকর্ড পাওয়া যায়নি — রিফ্রেশ করুন'); return; }
+  if(!r){ toast('রেকর্ড পাওয়া যায়নি — রিফ্রেশ করুন','danger'); return; }
   editSaleId=r.id;
   document.getElementById('sa_date').value=normalizeDate(r.date);
   document.getElementById('sa_assistant').value=r.assistant;
@@ -971,8 +1000,8 @@ async function delStock(id){
     okText:'🗑️ ডিলিট', danger:true
   });
   if(!ok) return;
-  try{ setStatus('saving'); await apiCall({action:'deleteStock', id}); await loadAll(); toast('ডিলিট হয়েছে ✅'); }
-  catch(e){ alert(e.message); setStatus('error', e.message); }
+  try{ setStatus('saving'); await apiCall({action:'deleteStock', id}); toast('ডিলিট হয়েছে ✅'); loadAll(); }
+  catch(e){ toast(e.message,'danger'); setStatus('error', e.message); }
 }
 async function delIssue(id){
   const r = ISSUE.find(x=>String(x.id)===String(id));
@@ -982,8 +1011,8 @@ async function delIssue(id){
     okText:'🗑️ ডিলিট', danger:true
   });
   if(!ok) return;
-  try{ setStatus('saving'); await apiCall({action:'deleteIssue', id}); await loadAll(); toast('ডিলিট হয়েছে ✅'); }
-  catch(e){ alert(e.message); setStatus('error', e.message); }
+  try{ setStatus('saving'); await apiCall({action:'deleteIssue', id}); toast('ডিলিট হয়েছে ✅'); loadAll(); }
+  catch(e){ toast(e.message,'danger'); setStatus('error', e.message); }
 }
 async function delSale(id){
   const r = SALES.find(x=>String(x.id)===String(id));
@@ -993,12 +1022,16 @@ async function delSale(id){
     okText:'🗑️ ডিলিট', danger:true
   });
   if(!ok) return;
-  try{ setStatus('saving'); await apiCall({action:'deleteSale', id}); await loadAll(); toast('ডিলিট হয়েছে ✅'); }
-  catch(e){ alert(e.message); setStatus('error', e.message); }
+  try{ setStatus('saving'); await apiCall({action:'deleteSale', id}); toast('ডিলিট হয়েছে ✅'); loadAll(); }
+  catch(e){ toast(e.message,'danger'); setStatus('error', e.message); }
 }
 
 /* ---------- LOGIN ENTER KEY ---------- */
 document.getElementById('adminPass').addEventListener('keypress', e=>{ if(e.key==='Enter') tryAdminLogin(); });
+
+/* ---------- অপ্রত্যাশিত ত্রুটি হলে পর্দায় দেখাও (ফ্রিজ নয়) ---------- */
+window.addEventListener('error', e=>{ try{ toast('ত্রুটি: '+(e.message||'অজানা'),'danger'); }catch(_){} });
+window.addEventListener('unhandledrejection', e=>{ try{ toast('ত্রুটি: '+((e.reason&&e.reason.message)||e.reason||'অজানা'),'danger'); }catch(_){} });
 
 /* ---------- START ---------- */
 window.addEventListener('load', () => {
